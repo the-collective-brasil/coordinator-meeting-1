@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordinator Onboarding — The Collective</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0f0e0c;
+  --paper: #f5f0e8;
+  --cream: #ede8dc;
+  --warm-mid: #c8bfa8;
+  --accent: #c24b2a;
+  --accent-light: #f0dcd7;
+  --border: rgba(15,14,12,0.1);
+  --shadow: 0 4px 24px rgba(15,14,12,0.12);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── CHROME ── */
+.chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  border-bottom: 1px solid rgba(200,191,168,0.15);
+  flex-shrink: 0;
+}
+
+.chrome-brand {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+}
+
+.chrome-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot-nav {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(200,191,168,0.25);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dot-nav.active { background: var(--accent); transform: scale(1.3); }
+.dot-nav:hover:not(.active) { background: rgba(200,191,168,0.5); }
+
+.chrome-counter {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(200,191,168,0.5);
+  letter-spacing: 1px;
+}
+
+/* ── STAGE ── */
+.stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+.slide.exit {
+  opacity: 0;
+  transform: translateY(-18px);
+}
+
+/* ── SLIDE LAYOUTS ── */
+
+/* TITLE */
+.slide-title {
+  background: var(--ink);
+  justify-content: center;
+  align-items: flex-start;
+  padding: 64px 80px;
+  gap: 0;
+}
+
+.slide-title .eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.slide-title h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  max-width: 700px;
+  margin-bottom: 32px;
+}
+
+.slide-title h1 em {
+  font-style: italic;
+  color: var(--warm-mid);
+}
+
+.slide-title .subtitle {
+  font-size: 16px;
+  font-weight: 300;
+  color: rgba(245,240,232,0.6);
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 48px;
+}
+
+.meta-row {
+  display: flex;
+  gap: 24px;
+}
+
+.meta-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+  border: 1px solid rgba(200,191,168,0.3);
+  padding: 5px 12px;
+}
+
+.accent-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* OUTLINE / LIST */
+.slide-outline {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 52px 80px;
+  gap: 32px;
+}
+
+.slide-outline .slide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slide-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.slide-outline h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.outline-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.outline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.outline-item.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.outline-item:last-child { border-bottom: none; }
+
+.item-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 28px;
+}
+
+.item-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(15,14,12,0.8);
+  font-weight: 400;
+}
+
+.item-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: rgba(15,14,12,0.35);
+  letter-spacing: 1px;
+  margin-left: auto;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* SUCCESS CRITERIA */
+.slide-criteria {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 52px 80px;
+  gap: 28px;
+}
+
+.criteria-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+}
+
+.criterion {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.criterion.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.criterion-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.criterion-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(15,14,12,0.8);
+}
+
+/* SPLIT SLIDE */
+.slide-split {
+  background: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.split-left {
+  padding: 52px 56px;
+  border-right: 1px solid rgba(200,191,168,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.split-right {
+  padding: 52px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.split-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.split-left .body-text {
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(245,240,232,0.65);
+  font-weight: 300;
+}
+
+.facilitator-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(194,75,42,0.4);
+  padding: 3px 10px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+/* EFFECT CARDS */
+.effect-card {
+  border: 1px solid rgba(200,191,168,0.12);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  cursor: default;
+}
+
+.effect-card.revealed { opacity: 1; transform: translateY(0); }
+
+.effect-card:hover {
+  border-color: rgba(200,191,168,0.3);
+  background: rgba(200,191,168,0.04);
+}
+
+.effect-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.effect-title.pygmalion { color: #4a9c6f; }
+.effect-title.golem { color: #c24b2a; }
+.effect-title.pessimism { color: var(--warm-mid); }
+
+.effect-body {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(245,240,232,0.55);
+  font-weight: 300;
+}
+
+/* TIMELINE */
+.slide-timeline {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 48px 80px;
+  gap: 28px;
+}
+
+.timeline-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  flex: 1;
+  align-items: stretch;
+}
+
+.timeline-month {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.timeline-month.revealed { opacity: 1; transform: translateY(0); }
+.timeline-month:last-child { border-right: none; }
+
+.month-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 0 20px 12px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 16px;
+}
+
+.month-focus {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 20px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.month-items {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.month-item {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(15,14,12,0.6);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.month-item::before {
+  content: '·';
+  color: var(--accent);
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.milestone-tag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: white;
+  padding: 2px 7px;
+  margin-top: 4px;
+}
+
+/* DOCUMENTATION / WORKFLOW */
+.slide-workflow {
+  background: var(--ink);
+  padding: 52px 80px;
+  gap: 28px;
+  overflow: hidden;
+}
+
+.workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  flex: 1;
+  align-items: stretch;
+}
+
+.workflow-step {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(200,191,168,0.1);
+  padding: 0 18px;
+  position: relative;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.workflow-step.revealed { opacity: 1; transform: translateY(0); }
+.workflow-step:first-child { padding-left: 0; }
+.workflow-step:last-child { border-right: none; }
+
+.step-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.step-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  color: var(--paper);
+}
+
+.step-barrier {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(245,240,232,0.45);
+  font-weight: 300;
+  flex: 1;
+}
+
+.step-solution {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4a9c6f;
+  font-weight: 400;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(74,156,111,0.2);
+  display: none;
+}
+
+.step-solution.visible { display: block; }
+
+/* DOCUMENTATION IN PROGRAM */
+.slide-program {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 52px 80px;
+  gap: 28px;
+}
+
+.program-moments {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  flex: 1;
+}
+
+.moment-card {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.moment-card.revealed { opacity: 1; transform: translateY(0); }
+
+.moment-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.moment-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.moment-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(15,14,12,0.6);
+}
+
+/* POP SLIDE */
+.slide-pop {
+  background: var(--ink);
+  padding: 52px 80px;
+  gap: 24px;
+}
+
+.pop-definition {
+  border: 1px solid rgba(200,191,168,0.15);
+  border-left: 3px solid var(--accent);
+  padding: 20px 24px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.5;
+  color: rgba(245,240,232,0.85);
+  max-width: 700px;
+}
+
+.pop-criteria {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  flex: 1;
+}
+
+.pop-criterion {
+  border-right: 1px solid rgba(200,191,168,0.1);
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.pop-criterion.revealed { opacity: 1; transform: translateY(0); }
+.pop-criterion:first-child { padding-left: 0; }
+.pop-criterion:last-child { border-right: none; }
+
+.pop-criterion-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pop-criterion-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(245,240,232,0.55);
+  font-weight: 300;
+}
+
+/* SETUP SLIDE */
+.slide-setup {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 52px 80px;
+  gap: 28px;
+}
+
+.setup-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+}
+
+.setup-item {
+  display: grid;
+  grid-template-columns: 200px 1fr 140px;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.setup-item.revealed { opacity: 1; transform: translateX(0); }
+.setup-item:last-child { border-bottom: none; }
+
+.setup-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.setup-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(15,14,12,0.6);
+}
+
+.setup-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(15,14,12,0.35);
+  text-align: right;
+  padding-top: 2px;
+}
+
+/* CLOSING */
+.slide-closing {
+  background: var(--ink);
+  padding: 52px 80px;
+  gap: 32px;
+  justify-content: center;
+}
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  max-height: 320px;
+}
+
+.quiz-item {
+  border: 1px solid rgba(200,191,168,0.12);
+  padding: 20px 22px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+}
+
+.quiz-item.revealed { opacity: 1; transform: translateY(0); }
+
+.quiz-item:hover {
+  border-color: rgba(200,191,168,0.3);
+  background: rgba(200,191,168,0.04);
+}
+
+.quiz-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.quiz-q {
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(245,240,232,0.75);
+  font-weight: 300;
+}
+
+/* ── CONTROLS ── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-top: 1px solid rgba(200,191,168,0.1);
+  flex-shrink: 0;
+}
+
+.btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+  background: none;
+  border: 1px solid rgba(200,191,168,0.2);
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn:hover {
+  color: var(--paper);
+  border-color: rgba(200,191,168,0.5);
+}
+
+.btn:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.reveal-hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(200,191,168,0.3);
+}
+
+/* Progress bar */
+.progress {
+  height: 2px;
+  background: rgba(200,191,168,0.1);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+/* Hattie CTE reveal */
+.cte-reveal {
+  border: 1px solid rgba(200,191,168,0.12);
+  background: rgba(194,75,42,0.08);
+  padding: 18px 22px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.cte-reveal.revealed { opacity: 1; transform: translateY(0); }
+
+.cte-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.cte-body {
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(245,240,232,0.65);
+  font-weight: 300;
+}
+
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progress"></div></div>
+
+<div class="chrome">
+  <div class="chrome-brand">The Collective · Coordinator Onboarding</div>
+  <div class="chrome-center" id="dots"></div>
+  <div class="chrome-counter" id="counter">1 / 10</div>
+</div>
+
+<div class="stage" id="stage">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide slide-title active" data-slide="0">
+    <div class="eyebrow">March 2026 · Pre-Pilot</div>
+    <h1>Coordinator<br>Onboarding<br><em>The Collective</em></h1>
+    <p class="subtitle">Tonight you'll understand what this program is asking of your teachers and why — and leave knowing exactly what you need to do before Week 1.</p>
+    <div class="meta-row">
+      <span class="meta-pill">Claire + Dani</span>
+      <span class="meta-pill">60 minutes</span>
+      <span class="meta-pill">Trilhas Coordinators</span>
+    </div>
+    <div class="accent-bar"></div>
+  </div>
+
+  <!-- SLIDE 2: MEETING OUTLINE -->
+  <div class="slide slide-outline" data-slide="1" data-reveal="outline-item">
+    <div class="slide-header">
+      <div class="slide-number">Session Overview</div>
+      <h2>Tonight's Agenda</h2>
+    </div>
+    <div class="outline-items">
+      <div class="outline-item">
+        <span class="item-num">01</span>
+        <span class="item-text">Why this program exists — and why it's built on evidence, not intention</span>
+        <span class="item-time">5 min · Claire</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">02</span>
+        <span class="item-text">What research says about what makes collaboration actually work</span>
+        <span class="item-time">12 min · Dani + Claire</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">03</span>
+        <span class="item-text">What happens between now and the end of the semester</span>
+        <span class="item-time">8 min · Claire</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">04</span>
+        <span class="item-text">Where documentation already lives in the Trilhas program</span>
+        <span class="item-time">8 min · Claire</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">05</span>
+        <span class="item-text">How The Collective works — and what gets in the way</span>
+        <span class="item-time">15 min · Claire + Dani</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">06</span>
+        <span class="item-text">What we need from you before Week 1</span>
+        <span class="item-time">7 min · Claire</span>
+      </div>
+      <div class="outline-item">
+        <span class="item-num">07</span>
+        <span class="item-text">Your role — and a quick review</span>
+        <span class="item-time">5 min · Dani</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: SUCCESS CRITERIA -->
+  <div class="slide slide-criteria" data-slide="2" data-reveal="criterion">
+    <div class="slide-header">
+      <div class="slide-number">Success Criteria</div>
+      <h2>By the end of this session,<br>you will be able to…</h2>
+    </div>
+    <div class="criteria-grid">
+      <div class="criterion">
+        <div class="criterion-label">Goal</div>
+        <div class="criterion-text">Explain the goal of the program and why it's structured the way it is</div>
+      </div>
+      <div class="criterion">
+        <div class="criterion-label">Research</div>
+        <div class="criterion-text">Describe what Collective Teacher Efficacy is — and why it depends on evidence, not just shared belief</div>
+      </div>
+      <div class="criterion">
+        <div class="criterion-label">Barriers</div>
+        <div class="criterion-text">Explain what gets in the way of consistent documentation and how The Collective responds to each barrier</div>
+      </div>
+      <div class="criterion">
+        <div class="criterion-label">Role</div>
+        <div class="criterion-text">Describe your role in creating the conditions for teachers to share honestly</div>
+      </div>
+      <div class="criterion">
+        <div class="criterion-label">Next Steps</div>
+        <div class="criterion-text">Name the concrete things you are responsible for before Week 1</div>
+      </div>
+      <div class="criterion" style="border-left-color: var(--ink); background: var(--paper);">
+        <div class="criterion-label" style="color: rgba(15,14,12,0.35);">Note</div>
+        <div class="criterion-text" style="color: rgba(15,14,12,0.5); font-style: italic; font-size: 12px;">We'll revisit these at the end — not as a test, but as a way of knowing where we are.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: HATTIE + EFFECTS -->
+  <div class="slide slide-split" data-slide="3" data-reveal="effect-card">
+    <div class="split-left">
+      <div class="facilitator-badge">Dani + Claire · 12 min</div>
+      <h2>What makes collaboration actually work</h2>
+      <p class="body-text">John Hattie's research on what teachers can do to improve student learning — and what the #1 factor in student achievement turns out to be.</p>
+      <p class="body-text" style="margin-top: 8px;">The key shift: from <em style="color: var(--paper); font-style: italic;">fixing teaching</em> to <em style="color: var(--paper); font-style: italic;">improving learning</em>. That changes how teachers feel about being visible.</p>
+      <div class="cte-reveal" id="cte-reveal">
+        <div class="cte-title">Collective Teacher Efficacy</div>
+        <div class="cte-body">When groups of educators share the belief that they have a positive impact on learner achievement — they usually do. But this belief must be fuelled by evidence. Not just positive thinking.</div>
+      </div>
+    </div>
+    <div class="split-right">
+      <div style="font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(200,191,168,0.5); margin-bottom: 4px;">Three Teacher Types</div>
+      <div class="effect-card">
+        <div class="effect-title pygmalion">The Pygmalion Effect</div>
+        <div class="effect-body">Teachers with high expectations naturally give more help, attention, and opportunity. That belief in students boosts their performance. You are probably Pygmalion teachers — and now you are coordinators.</div>
+      </div>
+      <div class="effect-card">
+        <div class="effect-title golem">The Golem Effect</div>
+        <div class="effect-body">When teachers have low expectations, students pick up on it and act accordingly. Low expectations dampen performance — even when teachers don't intend it.</div>
+      </div>
+      <div class="effect-card">
+        <div class="effect-title pessimism">Defensive Pessimism</div>
+        <div class="effect-body">Lowering expectations to prepare for the worst. A coping strategy — but one that affects both how teachers perform and what their students achieve.</div>
+      </div>
+      <button class="btn btn-primary" style="align-self: flex-start; margin-top: 8px;" onclick="revealCTE()">Reveal #1 Factor ↓</button>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: TIMELINE -->
+  <div class="slide slide-timeline" data-slide="4" data-reveal="timeline-month">
+    <div class="slide-header">
+      <div class="slide-number">Phase 1 — April through June</div>
+      <h2>What happens between now and the end of the semester</h2>
+    </div>
+    <div class="timeline-track">
+      <div class="timeline-month">
+        <div class="month-label">March</div>
+        <div class="month-focus">Onboarding</div>
+        <div class="month-items">
+          <div class="month-item">Coordinator session (tonight)</div>
+          <div class="month-item">Teacher onboarding + first upload</div>
+          <div class="month-item">System configured per school</div>
+        </div>
+      </div>
+      <div class="timeline-month">
+        <div class="month-label">April</div>
+        <div class="month-focus">Habit Building</div>
+        <div class="month-items">
+          <div class="month-item">Level 1 capture begins</div>
+          <div class="month-item">Level 2 introduced Week 3</div>
+          <div class="month-item">Weekly Wrap every Friday</div>
+          <div class="month-item">Coordinator meeting Week 3</div>
+        </div>
+      </div>
+      <div class="timeline-month">
+        <div class="month-label">May</div>
+        <div class="month-focus">Report Ready</div>
+        <div class="month-items">
+          <div class="month-item">Level 3 introduced Week 7</div>
+          <div class="month-item">Coordinator meeting Week 7</div>
+          <div class="month-item">Evidence quality deepens</div>
+        </div>
+      </div>
+      <div class="timeline-month">
+        <div class="month-label">June</div>
+        <div class="month-focus">Level 3 + Reports</div>
+        <div class="month-items">
+          <div class="month-item">Week 11: identify Problem of Practice from 12 weeks of evidence</div>
+          <div class="month-item" style="margin-top: 6px;"><span class="milestone-tag">⭐ Week 12</span></div>
+          <div class="month-item">Student reports generated from accumulated evidence</div>
+        </div>
+      </div>
+      <div class="timeline-month">
+        <div class="month-label">Aug–Oct</div>
+        <div class="month-focus">Phase 2: Experiment</div>
+        <div class="month-items">
+          <div class="month-item">Problem of Practice drives the work</div>
+          <div class="month-item">Teachers design and run experiments</div>
+          <div class="month-item">Coordinators facilitate check-ins</div>
+          <div class="month-item">Evidence-based conclusions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: DOCUMENTATION IN THE PROGRAM -->
+  <div class="slide slide-program" data-slide="5" data-reveal="moment-card">
+    <div class="slide-header">
+      <div class="slide-number">Section 4 · Documentation</div>
+      <h2>It's already in the program.<br><span style="font-style: italic; font-weight: 400; font-size: 0.75em;">Lesson 1 alone has five evidence moments.</span></h2>
+    </div>
+    <div class="program-moments">
+      <div class="moment-card">
+        <div class="moment-type">Baseline</div>
+        <div class="moment-title">Nosso Desafio</div>
+        <div class="moment-desc">Students record their first response to the guiding question. This is your starting point — before any instruction has happened.</div>
+      </div>
+      <div class="moment-card">
+        <div class="moment-type">Diagnostic Assessment</div>
+        <div class="moment-title">Check-in: Por Dentro do Problema</div>
+        <div class="moment-desc">Can the student articulate the problem in their own words? Not retell the story — actually explain it. That's the diagnostic.</div>
+      </div>
+      <div class="moment-card">
+        <div class="moment-type">Formative Assessment</div>
+        <div class="moment-title">Check-in: Minha Jornada</div>
+        <div class="moment-desc">Does every student have an accurate mental model of what they're building? This is formative — it informs what happens next.</div>
+      </div>
+      <div class="moment-card">
+        <div class="moment-type">Coding Baseline</div>
+        <div class="moment-title">First Scratch Project</div>
+        <div class="moment-desc">What do students already know, expressed through code? This is a baseline captured not through a test but through what they actually build.</div>
+      </div>
+    </div>
+    <div style="font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 1px; padding-top: 4px;">
+      The Hora de Refletir in Lesson 6 closes the loop — students return to their Nosso Desafio and write a new answer. That before-and-after is already in the student journal. It just needs to be captured.
+    </div>
+  </div>
+
+  <!-- SLIDE 7: PROBLEM OF PRACTICE -->
+  <div class="slide slide-pop" data-slide="6" data-reveal="pop-criterion">
+    <div class="slide-header">
+      <div class="slide-number">Problem of Practice</div>
+      <h2 style="color: var(--paper);">What are we actually trying to solve?</h2>
+    </div>
+    <div class="pop-definition">
+      "A specific, observable aspect of teaching or learning that, if improved, will have a meaningful impact on student outcomes."
+    </div>
+    <div class="pop-criteria">
+      <div class="pop-criterion">
+        <div class="pop-criterion-title">Instructional</div>
+        <div class="pop-criterion-desc">About teaching and learning — not policy, not people, not resources</div>
+      </div>
+      <div class="pop-criterion">
+        <div class="pop-criterion-title">Evidence-Based</div>
+        <div class="pop-criterion-desc">Rooted in data from real classrooms — not assumptions or impressions</div>
+      </div>
+      <div class="pop-criterion">
+        <div class="pop-criterion-title">Observable</div>
+        <div class="pop-criterion-desc">Something you can see or hear — and track change in over time</div>
+      </div>
+      <div class="pop-criterion">
+        <div class="pop-criterion-title">Actionable</div>
+        <div class="pop-criterion-desc">Teachers can change it through changes in practice</div>
+      </div>
+      <div class="pop-criterion">
+        <div class="pop-criterion-title">Linked to Outcomes</div>
+        <div class="pop-criterion-desc">Improving it will improve student learning or engagement</div>
+      </div>
+    </div>
+    <div style="font-size: 13px; color: rgba(245,240,232,0.5); font-style: italic; font-family: 'Playfair Display', serif;">
+      "Students are struggling to ____ because instruction does not consistently include ____."
+    </div>
+  </div>
+
+  <!-- SLIDE 8: WORKFLOW -->
+  <div class="slide slide-workflow" data-slide="7" data-reveal="workflow-step">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <div style="font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px;">Section 5 · The Collective</div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: clamp(20px, 2.5vw, 30px); font-weight: 700; line-height: 1.2;">The documentation workflow<br><span style="font-style: italic; font-weight: 400; font-size: 0.8em; color: rgba(245,240,232,0.5);">— and what The Collective changes at each step</span></h2>
+      </div>
+      <button class="btn btn-primary" onclick="toggleSolutions()" id="solutions-btn">Show The Collective Layer ↓</button>
+    </div>
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="step-num">01</div>
+        <div class="step-name">Plan who to document</div>
+        <div class="step-barrier">Teachers default to the loudest, most advanced, or most concerning students. The quiet ones disappear.</div>
+        <div class="step-solution">Morning prompt names a specific child and lesson stage before class. No decision needed.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">02</div>
+        <div class="step-name">Capture the moment</div>
+        <div class="step-barrier">The moment passes before they can get their phone out. Or they're mid-activity and can't stop.</div>
+        <div class="step-solution">Photo or video sent to a WhatsApp number. No app, no login. Already done.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">03</div>
+        <div class="step-name">Add context</div>
+        <div class="step-barrier">They captured something but can't remember by end of day what it was or why it mattered.</div>
+        <div class="step-solution">Two-tap confirmation: which child, which stage. Voice note optional. Under two minutes.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">04</div>
+        <div class="step-name">Organise it</div>
+        <div class="step-barrier">Files pile up in camera rolls and WhatsApp chats with no structure or naming.</div>
+        <div class="step-solution">File named, saved, logged. Attached to the right child, date, and lesson stage. Automatic.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">05</div>
+        <div class="step-name">Evidence accumulates</div>
+        <div class="step-barrier">One fortnight's evidence feels thin. Two feels incomplete. The semester ends before there's enough.</div>
+        <div class="step-solution">System tracks coverage. Knows which children haven't been documented. Closes gaps actively.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">06</div>
+        <div class="step-name">Coordinator sees it</div>
+        <div class="step-barrier">Coordinators spend time chasing documentation they can't see. Problems appear too late.</div>
+        <div class="step-solution">Real-time visibility: who is capturing, which children are covered, who needs attention now.</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-num">07</div>
+        <div class="step-name">Reports generate</div>
+        <div class="step-barrier">Reports written from memory the night before they're due. Crisis mode, every semester.</div>
+        <div class="step-solution">Evidence already organised by child, outcome, date. Professional language already there.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: SETUP -->
+  <div class="slide slide-setup" data-slide="8" data-reveal="setup-item">
+    <div class="slide-header">
+      <div class="slide-number">Section 6 · Before Week 1</div>
+      <h2>What we need from you</h2>
+    </div>
+    <div class="setup-items">
+      <div class="setup-item">
+        <div class="setup-label">School & group info</div>
+        <div class="setup-desc">Name of each class group, number of students, age range. Used to configure the system before the pilot begins.</div>
+        <div class="setup-note">Required</div>
+      </div>
+      <div class="setup-item">
+        <div class="setup-label">Student list per group</div>
+        <div class="setup-desc">First names only — or whatever identifier you're comfortable with. No surnames, no sensitive data. These are the names the morning prompts will use.</div>
+        <div class="setup-note">Required</div>
+      </div>
+      <div class="setup-item">
+        <div class="setup-label">Teacher WhatsApp numbers</div>
+        <div class="setup-desc">The number each teacher uses for WhatsApp. This is how the system identifies who is sending a capture and routes the morning prompt correctly.</div>
+        <div class="setup-note">Required</div>
+      </div>
+      <div class="setup-item">
+        <div class="setup-label">Class timetable per teacher</div>
+        <div class="setup-desc">Which days they teach, session start time, how many minutes before class the morning prompt should arrive. Five to fifteen minutes beforehand is typical.</div>
+        <div class="setup-note">Required</div>
+      </div>
+      <div class="setup-item">
+        <div class="setup-label">Documentation culture note</div>
+        <div class="setup-desc">One or two sentences per group. Are teachers already capturing moments? Starting from scratch? This calibrates the system's tone and onboarding level.</div>
+        <div class="setup-note">Helpful</div>
+      </div>
+    </div>
+    <div style="font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 1px;">
+      Deadline: [INSERT DATE] · No platform to learn · No lengthy intake form · System is built to flex
+    </div>
+  </div>
+
+  <!-- SLIDE 10: CLOSING QUIZ -->
+  <div class="slide slide-closing" data-slide="9" data-reveal="quiz-item">
+    <div>
+      <div style="font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px;">Section 7 · Review</div>
+      <h2 style="font-family: 'Playfair Display', serif; font-size: clamp(22px, 2.5vw, 32px); font-weight: 700; line-height: 1.2;">Four questions to carry<br><em style="font-weight: 400; color: rgba(245,240,232,0.5);">into your first teacher session</em></h2>
+    </div>
+    <div class="quiz-grid">
+      <div class="quiz-item">
+        <div class="quiz-num">1</div>
+        <div class="quiz-q">What is the #1 factor influencing student achievement according to Hattie's research?</div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-num">2</div>
+        <div class="quiz-q">What is the difference between the Pygmalion Effect and the Golem Effect?</div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-num">3</div>
+        <div class="quiz-q">Collective Teacher Efficacy isn't just about positive thinking. What else does it require?</div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-num">4</div>
+        <div class="quiz-q">Name one concrete thing you will do in your first team session to create the conditions for honest evidence-sharing.</div>
+      </div>
+    </div>
+    <div style="font-size: 12px; color: rgba(245,240,232,0.35); font-style: italic; font-family: 'Playfair Display', serif;">
+      Question 4 has no single answer. That's the point.
+    </div>
+  </div>
+
+</div><!-- /stage -->
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="prevSlide()" disabled>← Prev</button>
+  <div class="reveal-hint" id="reveal-hint">Click anywhere or press → to advance</div>
+  <button class="btn btn-primary" id="btn-next" onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+const TOTAL = 10;
+let current = 0;
+let revealIndex = 0;
+let solutionsVisible = false;
+
+const slides = document.querySelectorAll('.slide');
+const dots = document.getElementById('dots');
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const hint = document.getElementById('reveal-hint');
+
+// Build dots
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot-nav' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dots.appendChild(d);
+}
+
+function getRevealItems() {
+  const slide = slides[current];
+  const cls = slide.dataset.reveal;
+  if (!cls) return [];
+  return Array.from(slide.querySelectorAll('.' + cls));
+}
+
+function updateUI() {
+  counter.textContent = `${current + 1} / ${TOTAL}`;
+  progress.style.width = `${((current + 1) / TOTAL) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.textContent = current === TOTAL - 1 ? 'Done' : 'Next →';
+  dots.querySelectorAll('.dot-nav').forEach((d, i) => {
+    d.classList.toggle('active', i === current);
+  });
+
+  const items = getRevealItems();
+  if (items.length > 0 && revealIndex < items.length) {
+    hint.textContent = `${items.length - revealIndex} item${items.length - revealIndex !== 1 ? 's' : ''} to reveal`;
+  } else {
+    hint.textContent = 'Click anywhere or press → to advance';
+  }
+}
+
+function revealNext() {
+  const items = getRevealItems();
+  if (revealIndex < items.length) {
+    items[revealIndex].classList.add('revealed');
+    revealIndex++;
+    updateUI();
+    return true;
+  }
+  return false;
+}
+
+function revealAll() {
+  const items = getRevealItems();
+  items.forEach(el => el.classList.add('revealed'));
+  revealIndex = items.length;
+  updateUI();
+}
+
+function resetReveal() {
+  const items = getRevealItems();
+  items.forEach(el => el.classList.remove('revealed'));
+  revealIndex = 0;
+}
+
+function goTo(n) {
+  if (n === current) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit');
+  setTimeout(() => slides[current < n ? current : n + 1]?.classList.remove('exit'), 400);
+
+  const prev = current;
+  current = n;
+  revealIndex = 0;
+  solutionsVisible = false;
+
+  setTimeout(() => {
+    slides[prev].classList.remove('exit');
+    slides[current].classList.add('active');
+    updateUI();
+  }, 50);
+}
+
+function nextSlide() {
+  if (revealNext()) return;
+  if (current < TOTAL - 1) {
+    slides[current].classList.remove('active');
+    const prev = current;
+    current++;
+    revealIndex = 0;
+    solutionsVisible = false;
+    slides[current].classList.add('active');
+    updateUI();
+    // auto-reveal first item
+    setTimeout(() => revealNext(), 150);
+  }
+}
+
+function prevSlide() {
+  if (current > 0) {
+    slides[current].classList.remove('active');
+    current--;
+    revealIndex = 0;
+    solutionsVisible = false;
+    slides[current].classList.add('active');
+    revealAll(); // show all items on prev slide
+    updateUI();
+  }
+}
+
+function revealCTE() {
+  document.getElementById('cte-reveal').classList.add('revealed');
+}
+
+function toggleSolutions() {
+  solutionsVisible = !solutionsVisible;
+  document.querySelectorAll('.step-solution').forEach(el => {
+    el.classList.toggle('visible', solutionsVisible);
+  });
+  const btn = document.getElementById('solutions-btn');
+  btn.textContent = solutionsVisible ? 'Hide The Collective Layer ↑' : 'Show The Collective Layer ↓';
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); revealAll(); }
+});
+
+// Click stage to advance
+document.getElementById('stage').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') return;
+  nextSlide();
+});
+
+// Init
+updateUI();
+setTimeout(() => revealNext(), 300);
+</script>
+</body>
+</html>
